@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beesafe - Hiệp Sĩ Nhí An Toàn</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-yellow: #FFB800;
+            --dark-blue: #1A4DBE;
+            --light-gray: #F5F5F5;
+            --white: #FFFFFF;
+            --text-dark: #333;
+            --accent-green: #2ecc71;
+            --danger-red: #e74c3c;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0; padding: 0;
+            background-color: var(--light-gray);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- 1. MÀN HÌNH ĐĂNG NHẬP --- */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--primary-yellow) 0%, #f39c12 100%);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 10000;
+        }
+        .login-card {
+            background: white; padding: 40px; border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 90%; max-width: 400px; text-align: center;
+        }
+        .avatar-selection { display: flex; justify-content: center; gap: 15px; margin: 20px 0; }
+        .avatar-option { 
+            font-size: 40px; cursor: pointer; padding: 10px; 
+            border-radius: 50%; transition: 0.3s; border: 3px solid transparent; 
+        }
+        .avatar-option.selected { border-color: var(--primary-yellow); background: #fff9e6; }
+        .login-input { 
+            width: 90%; padding: 15px; margin-bottom: 15px; 
+            border-radius: 15px; border: 2px solid #eee; font-size: 16px; outline: none;
+        }
+
+        /* --- 2. HEADER & NAVIGATION --- */
+        header {
+            display: none; justify-content: space-between; align-items: center;
+            padding: 10px 50px; background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky; top: 0; z-index: 999;
+        }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .user-tag { 
+            display: flex; align-items: center; gap: 8px; 
+            background: var(--light-gray); padding: 5px 15px; border-radius: 20px;
+            font-weight: bold; color: var(--dark-blue);
+        }
+        nav { display: flex; gap: 5px; }
+        .nav-link { 
+            background: none; border: none; padding: 10px 15px; 
+            cursor: pointer; border-radius: 20px; font-weight: bold; font-size: 14px;
+            transition: 0.3s;
+        }
+        .nav-link.active { background: var(--dark-blue); color: white; }
+
+        /* --- 3. CẤU TRÚC TRANG --- */
+        .page {
+            display: none; padding: 40px 50px; min-height: 80vh;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .module-card {
+            background: white; border-radius: 25px;
+            display: grid; grid-template-columns: 1.2fr 1fr;
+            gap: 30px; padding: 30px; max-width: 1100px;
+            margin: 20px auto; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 768px) {
+            .module-card { grid-template-columns: 1fr; }
+            header { padding: 10px 20px; flex-direction: column; gap: 10px; }
+            .page { padding: 20px; }
+        }
+
+        /* --- UI COMPONENTS --- */
+        .btn-main { 
+            background: var(--dark-blue); color: white; border: none; 
+            padding: 15px 30px; border-radius: 30px; font-weight: bold; cursor: pointer;
+            transition: 0.2s; text-transform: uppercase;
+        }
+        .btn-main:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        
+        .safe-tag {
+            background: var(--accent-green); color: white; padding: 5px 15px;
+            border-radius: 10px; font-size: 12px; font-weight: bold; display: inline-block;
+        }
+
+        .video-item {
+            display: flex; gap: 12px; margin-bottom: 12px; cursor: pointer;
+            background: white; padding: 12px; border-radius: 18px;
+            border: 2px solid transparent; transition: 0.3s;
+        }
+        .video-item:hover { background: #f0f4ff; }
+
+        .content-box {
+            background: #fdfdfd; border-radius: 20px; padding: 20px;
+            border: 2px dashed #ddd;
+        }
+
+        footer { background: #1a1a1a; color: white; padding: 20px; text-align: center; display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <div style="font-size: 60px;">🐝</div>
+            <h2 style="color: var(--dark-blue); margin: 10px 0;">BEESAFE</h2>
+            <p style="font-weight: bold; color: #666;">Hiệp sĩ nhí bảo vệ chính mình!</p>
+            
+            <form id="loginForm">
+                <p style="font-size: 14px; font-weight: bold;">Chọn nhân vật của em:</p>
+                <div class="avatar-selection">
+                    <span class="avatar-option selected" onclick="selectAvatar(this, '👦')">👦</span>
+                    <span class="avatar-option" onclick="selectAvatar(this, '👧')">👧</span>
+                    <span class="avatar-option" onclick="selectAvatar(this, '🤖')">🤖</span>
+                </div>
+                <input type="text" id="childName" class="login-input" placeholder="Tên của em là gì?" required>
+                <input type="password" class="login-input" placeholder="Mật mã bí mật (123)" required>
+                <button type="submit" class="btn-main" style="width: 100%; background: var(--primary-yellow); color: black;">VÀO HÀNH TINH AN TOÀN</button>
+            </form>
+        </div>
+    </div>
+
+    <header id="main-header">
+        <div class="logo-area">
+            <div style="font-size: 26px;">🐝 <b>Beesafe</b></div>
+            <div class="user-tag">
+                <span id="currentAvatar">👦</span>
+                <span id="currentName">Hiệp sĩ</span>
+            </div>
+        </div>
+        <nav>
+            <button onclick="showPage('trang-chu')" class="nav-link active">Trang Chủ</button>
+            <button onclick="showPage('bai-hoc')" class="nav-link">Bài Học</button>
+            <button onclick="showPage('nhan-biet')" class="nav-link">Nhận Biết</button>
+            <button onclick="showPage('luyen-tap')" class="nav-link">Luyện Tập</button>
+            <button onclick="location.reload()" style="color: var(--danger-red); font-weight: bold; background:none; border:none; cursor:pointer;">Thoát</button>
+        </nav>
+    </header>
+
+    <div id="page-trang-chu" class="page" style="text-align: center; max-width: 1200px; margin: 0 auto;">
+        <div style="background: linear-gradient(rgba(26, 77, 190, 0.8), rgba(26, 77, 190, 0.8)), url('https://img.freepik.com/free-vector/kids-playing-park_1308-32313.jpg'); background-size: cover; background-position: center; padding: 60px 20px; border-radius: 40px; color: white; margin-bottom: 40px; box-shadow: 0 15px 30px rgba(0,0,0,0.1);">
+            <h1 id="welcomeTitle" style="font-size: 42px; margin-bottom: 10px;">Chào mừng Hiệp Sĩ!</h1>
+            <p style="font-size: 20px; opacity: 0.9; max-width: 700px; margin: 0 auto;">
+                Hãy khám phá các kỹ năng bí mật để bảo vệ bản thân và trở thành một hiệp sĩ thông thái nhất!
+            </p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; padding: 10px;">
+            <div style="background: white; border-radius: 30px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.05); transition: 0.3s;" onmouseover="this.style.transform='translateY(-10px)'" onmouseout="this.style.transform='translateY(0)'">
+                <img src="https://img.freepik.com/free-vector/educational-video-concept-illustration_114360-6927.jpg" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 25px;">
+                    <h3 style="color: var(--dark-blue);">Rạp Phim An Toàn</h3>
+                    <p style="color: #666; font-size: 15px;">Xem clip vui nhộn về cách ứng phó với người lạ.</p>
+                    <button onclick="showPage('bai-hoc')" class="btn-main" style="width: 100%;">Xem ngay</button>
+                </div>
+            </div>
+
+            <div style="background: white; border-radius: 30px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.05); transition: 0.3s;" onmouseover="this.style.transform='translateY(-10px)'" onmouseout="this.style.transform='translateY(0)'">
+                <img src="https://img.freepik.com/free-vector/detective-concept-illustration_114360-3135.jpg" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 25px;">
+                    <h3 style="color: var(--dark-blue);">Thám Tử Cảnh Giác</h3>
+                    <p style="color: #666; font-size: 15px;">Nhận biết những chiêu trò dối trá của kẻ xấu.</p>
+                    <button onclick="showPage('nhan-biet')" class="btn-main" style="width: 100%; background: var(--primary-yellow); color: black;">Khám phá</button>
+                </div>
+            </div>
+
+            <div style="background: white; border-radius: 30px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.05); transition: 0.3s;" onmouseover="this.style.transform='translateY(-10px)'" onmouseout="this.style.transform='translateY(0)'">
+                <img src="https://img.freepik.com/free-vector/shouting-concept-illustration_114360-11100.jpg" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 25px;">
+                    <h3 style="color: var(--dark-blue);">Phòng Tuyến Hiệp Sĩ</h3>
+                    <p style="color: #666; font-size: 15px;">Luyện tập kỹ năng "Hét to - Chạy nhanh".</p>
+                    <button onclick="showPage('luyen-tap')" class="btn-main" style="width: 100%; background: var(--danger-red);">Bắt đầu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-bai-hoc" class="page">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <span class="safe-tag">BÀI GIẢNG SINH ĐỘNG</span>
+            <h2 style="color: var(--dark-blue); margin-top: 10px;">HỌC QUA VIDEO</h2>
+        </div>
+        <div class="module-card">
+            <div class="video-container" style="background: #000; border-radius: 20px; overflow: hidden; position: relative; padding-top: 56.25%;">
+                <iframe id="mainVideo" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;" 
+                        src="https://www.youtube.com/embed/SshM_L2P6sI" allowfullscreen></iframe>
+            </div>
+            <div class="quiz-box" style="max-height: 450px; overflow-y: auto;">
+                <h3 style="margin-top: 0;">Danh sách bài học:</h3>
+                <div onclick="changeVideo('SshM_L2P6sI', 'Quy tắc 5 ngón tay', 'Ghi nhớ: Chỉ người thân ruột thịt mới được ôm hôn em!')" class="video-item" style="border-color: var(--primary-yellow);">
+                    <div style="font-size: 24px;">✋</div>
+                    <div><b>Bài 1: Quy tắc 5 ngón tay</b></div>
+                </div>
+                <div onclick="changeVideo('W94pW9f_uV0', 'Kỹ năng từ chối người lạ', 'Đừng bao giờ nhận quà từ người lạ dù là món đồ em thích nhất!')" class="video-item">
+                    <div style="font-size: 24px;">🍭</div>
+                    <div><b>Bài 2: Không nhận quà</b></div>
+                </div>
+                <div onclick="changeVideo('vH-qA5k7pXk', 'Xử lý khi bị lôi kéo', 'Dùng hết sức hét to để thu hút sự chú ý của mọi người xung quanh!')" class="video-item">
+                    <div style="font-size: 24px;">🚨</div>
+                    <div><b>Bài 3: Hét to - Chạy nhanh</b></div>
+                </div>
+            </div>
+        </div>
+        <div id="lessonSummary" style="background: white; margin-top: 20px; padding: 25px; border-radius: 25px;">
+            <h3 style="color: var(--dark-blue);">Lời dặn của Ong Vàng: <span id="lessonTitle">Quy tắc 5 ngón tay</span></h3>
+            <p id="summaryContent" style="font-size: 16px; line-height: 1.6;">Ghi nhớ: Chỉ người thân ruột thịt mới được ôm hôn em!</p>
+        </div>
+    </div>
+
+    <div id="page-nhan-biet" class="page">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <span class="safe-tag" style="background: var(--primary-yellow); color: black;">CẢNH GIÁC</span>
+            <h2 style="color: var(--dark-blue); margin-top: 10px;">CÁC "CÁI BẪY" CỦA KẺ XẤU</h2>
+        </div>
+        
+        <div class="module-card">
+            <div class="content-box">
+                <h3 style="color: var(--danger-red);">⚠️ Những lời nói dối nguy hiểm:</h3>
+                <ul style="text-align: left; line-height: 2.2; font-size: 16px;">
+                    <li>"Bố mẹ con bị tai nạn, chú đưa con đến bệnh viện."</li>
+                    <li>"Chú có bầy chó con rất xinh ở nhà, đi xem không?"</li>
+                    <li>"Cô là bạn của mẹ, mẹ nhờ cô đón con về."</li>
+                    <li>"Giúp chú tìm con mèo bị lạc ở đằng kia với."</li>
+                </ul>
+            </div>
+            <div class="quiz-box">
+                <h3>Câu hỏi Hiệp sĩ</h3>
+                <p>Nếu một người lạ biết đúng tên em và nói: "Bố mẹ bận rồi, chú đưa con về nhé", em sẽ làm gì?</p>
+                <button onclick="alert('Đúng rồi! Kẻ xấu có thể biết tên em qua phù hiệu hoặc lời gọi của người khác.')" class="btn-main" style="width: 100%; margin-bottom: 10px;">Từ chối và chạy vào trường</button>
+                <button onclick="alert('Rất nguy hiểm! Tuyệt đối không đi theo nếu không có mật khẩu riêng với bố mẹ.')" class="btn-main" style="width: 100%; background: white; color: black; border: 1px solid #ddd;">Tin tưởng và đi theo</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-luyen-tap" class="page">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <span class="safe-tag" style="background: var(--danger-red);">PHẢN XẠ</span>
+            <h2 style="color: var(--dark-blue); margin-top: 10px;">THỰC HÀNH THOÁT HIỂM</h2>
+        </div>
+        
+        <div class="module-card">
+            <div class="content-box">
+                <div style="font-size: 60px; margin-bottom: 10px;">🗣️ 🏃</div>
+                <h3>Bí kíp 3 Bước:</h3>
+                <p><b>1. HÉT THẬT TO:</b> Làm kẻ xấu giật mình và mọi người nghe thấy.</p>
+                <p><b>2. CHẠY THẬT NHANH:</b> Hướng về phía có chú bảo vệ hoặc đám đông.</p>
+                <p><b>3. KỂ LẠI NGAY:</b> Kể rõ đặc điểm kẻ đó cho người lớn.</p>
+            </div>
+            <div class="quiz-box">
+                <h3>Thử thách thực tế</h3>
+                <p>Câu nào dưới đây là câu hét hiệu quả nhất khi bị kẻ xấu lôi kéo?</p>
+                <select id="shoutQuiz" style="width: 100%; padding: 15px; border-radius: 10px; font-weight: bold; margin-bottom: 20px; border: 2px solid var(--dark-blue);">
+                    <option value="wrong">Bỏ tôi ra ngay!</option>
+                    <option value="correct">CỨU CHÁU VỚI! CHÁU KHÔNG QUEN NGƯỜI NÀY!</option>
+                    <option value="wrong">Cứu với, cứu với!</option>
+                </select>
+                <button onclick="checkShout()" class="btn-main" style="width: 100%;">Kiểm tra kết quả</button>
+            </div>
+        </div>
+    </div>
+
+    <footer id="main-footer">
+        <p>© 2026 Beesafe - Vì nụ cười trẻ thơ luôn an toàn 🐝</p>
+    </footer>
+
+    <script>
+        let selectedAvatar = '👦';
+
+        function selectAvatar(el, avatar) {
+            document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedAvatar = avatar;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('childName').value;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-header').style.display = 'flex';
+            document.getElementById('main-footer').style.display = 'block';
+            document.getElementById('currentName').innerText = name;
+            document.getElementById('currentAvatar').innerText = selectedAvatar;
+            document.getElementById('welcomeTitle').innerText = "Chào Hiệp Sĩ " + name + "!";
+            showPage('trang-chu');
+        });
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            const targetPage = document.getElementById('page-' + pageId);
+            targetPage.style.display = 'block';
+            
+            document.querySelectorAll('.nav-link').forEach(l => {
+                l.classList.remove('active');
+                if(l.innerText.toLowerCase().includes(pageId.replace('-', ' '))) l.classList.add('active');
+            });
+            window.scrollTo(0, 0);
+        }
+
+        function changeVideo(videoId, title, summary) {
+            document.getElementById('mainVideo').src = "https://www.youtube.com/embed/" + videoId + "?autoplay=1";
+            document.getElementById('lessonTitle').innerText = title;
+            document.getElementById('summaryContent').innerText = summary;
+            
+            document.querySelectorAll('.video-item').forEach(item => {
+                item.style.borderColor = 'transparent';
+                if(item.innerText.includes(title)) item.style.borderColor = 'var(--primary-yellow)';
+            });
+        }
+
+        function checkShout() {
+            const val = document.getElementById('shoutQuiz').value;
+            if(val === 'correct') {
+                alert('XUẤT SẮC! Câu nói này giúp mọi người biết chắc chắn em đang gặp nguy hiểm và không phải là người nhà của kẻ đó.');
+            } else {
+                alert('Chưa đúng rồi! Nếu em chỉ hét "Bỏ tôi ra", mọi người có thể tưởng em đang dỗi bố mẹ. Hãy chọn câu khẳng định em KHÔNG QUEN người đó nhé!');
+            }
+        }
+    </script>
+</body>
+</html>
